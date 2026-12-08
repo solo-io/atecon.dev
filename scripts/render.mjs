@@ -16,6 +16,15 @@ const rows = Array.isArray(schedule.rows) ? schedule.rows : [];
 const discoverable = true;
 const siteUrl = 'https://atecon.dev/';
 const cfpUrl = 'https://sessionize.com/agent-substrate-day-barcelona/';
+// Sessionize publishes the day and the city. It does not publish hours or a venue.
+const barcelona = {
+	title: 'Agent Substrate Day Barcelona',
+	start: '20270315',
+	end: '20270316',
+	zone: 'Europe/Madrid',
+	location: 'Barcelona, Spain',
+	details: 'Agent Substrate Day returns in Barcelona. https://atecon.dev/',
+};
 
 const aliases = {
 	time: ['time', 'start', 'start time', 'slot', 'when', 'session time'],
@@ -171,80 +180,11 @@ function abstractHtml(text) {
 	return `<details class="abstract"><summary>Abstract</summary>${body}</details>`;
 }
 
-function sessionIso(time) {
-	const same = String(time || '').match(/^(\d{1,2}:\d{2})–(\d{1,2}:\d{2})\s*(AM|PM)$/i);
-	const split = String(time || '').match(/^(\d{1,2}:\d{2})\s*(AM|PM)–(\d{1,2}:\d{2})\s*(AM|PM)$/i);
-	const stamp = (clock, meridiem) => {
-		let [hour, minute] = clock.split(':').map(Number);
-		const half = meridiem.toUpperCase();
-		if (half === 'PM' && hour !== 12) hour += 12;
-		if (half === 'AM' && hour === 12) hour = 0;
-		return `2026-11-09T${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}:00-07:00`;
-	};
-	if (same) return [stamp(same[1], same[3]), stamp(same[2], same[3])];
-	if (split) return [stamp(split[1], split[2]), stamp(split[3], split[4])];
-	return [null, null];
-}
-
 function plain(value) {
 	return String(value || '').replace(/\s+/g, ' ').trim();
 }
 
 function eventSchema() {
-	const place = {
-		'@type': 'Place',
-		name: 'Sky SLC',
-		address: {
-			'@type': 'PostalAddress',
-			streetAddress: '149 Pierpont Ave',
-			addressLocality: 'Salt Lake City',
-			addressRegion: 'UT',
-			postalCode: '84101',
-			addressCountry: 'US',
-		},
-	};
-	const subEvent = rows.map((row, index) => {
-		const [startDate, endDate] = sessionIso(row.time);
-		const format = publicFormat(row.what || '');
-		const item = {
-			'@type': 'Event',
-			'@id': `${siteUrl}#s-${index + 1}`,
-			url: `${siteUrl}#s-${index + 1}`,
-			eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
-			eventStatus: 'https://schema.org/EventScheduled',
-			location: place,
-		};
-		if (startDate) item.startDate = startDate;
-		if (endDate) item.endDate = endDate;
-		if (row.tbd === true) {
-			item.name = 'TBD';
-			item.description = format ? `${format}. Speaker to be announced.` : 'Speaker to be announced.';
-			return item;
-		}
-		item.name = row.title || row.speaker || row.what || 'Session';
-		if (row.abstract) item.description = plain(row.abstract);
-		const slides = slidesUrl(row.slides);
-		const youtube = youtubeUrl(row.youtube);
-		if (youtube) item.recordedIn = { '@type': 'VideoObject', name: 'Watch', url: youtube };
-		if (slides) item.subjectOf = { '@type': 'DigitalDocument', name: 'Slides', encodingFormat: 'application/pdf', url: slides };
-		if (row.speaker) {
-			const names = row.speaker.split(',').map((name) => name.trim()).filter(Boolean);
-			const orgs = String(row.org || '').split(',').map((name) => name.trim()).filter(Boolean);
-			const photos = Array.isArray(row.photos) ? row.photos : [];
-			item.performer = names.map((name, index) => {
-				const person = { '@type': 'Person', name };
-				const photo = photos.find((item) => item.name === name) || (photos.length === 1 && names.length === 1 ? photos[0] : null);
-				if (photo?.src) person.image = `${siteUrl}${photo.src}`;
-				const org = orgs.length === names.length ? orgs[index] : (orgs.length === 1 ? orgs[0] : '');
-				if (org) {
-					person.affiliation = { '@type': 'Organization', name: org };
-					if (orgUrls[org]) person.affiliation.url = orgUrls[org];
-				}
-				return person;
-			});
-		}
-		return item;
-	});
 	return {
 		'@context': 'https://schema.org',
 		'@type': 'Event',
@@ -252,19 +192,26 @@ function eventSchema() {
 		name: 'Agent Substrate Day',
 		description: 'The community gathering for engineers building infrastructure for AI agents on Kubernetes - brought to you by Google, Solo.io and the Agent Substrate Community.',
 		url: siteUrl,
-		image: `${siteUrl}assets/sky-slc.jpg`,
-		startDate: '2026-11-09T09:00:00-07:00',
-		endDate: '2026-11-09T17:00:00-07:00',
+		image: `${siteUrl}assets/ate-logo-with-border.svg`,
+		startDate: '2027-03-15',
+		endDate: '2027-03-15',
 		eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
 		eventStatus: 'https://schema.org/EventScheduled',
 		inLanguage: 'en',
-		location: place,
+		location: {
+			'@type': 'Place',
+			name: 'Barcelona',
+			address: {
+				'@type': 'PostalAddress',
+				addressLocality: 'Barcelona',
+				addressCountry: 'ES',
+			},
+		},
 		organizer: [
 			{ '@type': 'Organization', name: 'Google', url: googleUrl },
 			{ '@type': 'Organization', name: 'Solo.io', url: soloUrl },
 			{ '@type': 'Organization', name: 'Agent Substrate', url: 'https://github.com/agent-substrate/substrate' },
 		],
-		subEvent,
 	};
 }
 
@@ -272,11 +219,9 @@ function llmsText() {
 	const lines = [
 		'# Agent Substrate Day',
 		'',
-		`> The community gathering for engineers building infrastructure for AI agents on Kubernetes - brought to you by [Google](${googleUrl}), [Solo.io](${soloUrl}) and the Agent Substrate Community. Monday, November 9, 2026, 9:00am–5:00pm America/Denver, at Sky SLC in Salt Lake City.`,
+		`> The community gathering for engineers building infrastructure for AI agents on Kubernetes - brought to you by [Google](${googleUrl}), [Solo.io](${soloUrl}) and the Agent Substrate Community. Monday, March 15, 2027, in Barcelona.`,
 		'',
 	];
-	lines.push('Talk slots marked TBD do not have an announced speaker.');
-	lines.push('');
 	lines.push(
 		'Hosted by the maintainers and core contributors behind Agent Substrate. One track, in one room.',
 		'',
@@ -284,10 +229,12 @@ function llmsText() {
 		'',
 		'- [Agent Substrate Day](https://atecon.dev/): the event page',
 		`- [Barcelona call for papers](${cfpUrl}): Agent Substrate Day Barcelona`,
-		'- Place: Sky SLC, 149 Pierpont Ave, Salt Lake City, UT 84101',
-		'- Time: 9:00am–5:00pm America/Denver (MST, UTC−7)',
+		'- Date: Monday, March 15, 2027',
+		'- Place: Barcelona. The venue is not published yet.',
 		'',
-		'## Schedule',
+		'## Salt Lake City recordings',
+		'',
+		'These sessions are from Monday, November 9, 2026, at Sky SLC.',
 		'',
 	);
 	for (const [index, row] of rows.entries()) {
@@ -441,8 +388,8 @@ ${robots}${canonical}  <title>Agent Substrate Day</title>
         <p class="lede">The community gathering for engineers building infrastructure for AI agents on Kubernetes - brought to you by <a href="${esc(googleUrl)}">Google</a>, <a href="${esc(soloUrl)}">Solo.io</a> and the Agent Substrate Community.</p>
         <p class="lede">Is Sandbox enough? Is a pod the right deployment format for AI agents? Join us at Agent Substrate Day to interact with project maintainers and early adopters of Agent Substrate.</p>
         <p class="lede">Hosted by the maintainers and core contributors behind Agent Substrate, this event is built by the community, for the community. Expect deep technical talks and direct access to Agent Substrate maintainers, contributors, and the broader community.</p>
-        <p class="facts">9:00am–5:00pm <span>·</span> Sky SLC, Salt Lake City</p>
-        <p class="calendar"><span class="cal-label">Add to calendar</span> <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Agent%20Substrate%20Day&amp;dates=20261109T160000Z/20261110T000000Z&amp;ctz=America/Denver&amp;location=Sky%20SLC%2C%20149%20Pierpont%20Ave%2C%20Salt%20Lake%20City%2C%20UT%2084101&amp;details=One%20room.%20One%20schedule.">Google</a> <a href="https://outlook.office.com/calendar/0/deeplink/compose?rru=addevent&amp;subject=Agent%20Substrate%20Day&amp;startdt=2026-11-09T16%3A00%3A00Z&amp;enddt=2026-11-10T00%3A00%3A00Z&amp;location=Sky%20SLC%2C%20149%20Pierpont%20Ave%2C%20Salt%20Lake%20City%2C%20UT%2084101&amp;body=One%20room.%20One%20schedule.">Outlook</a> <a href="agent-substrate-day.ics">Apple</a></p>
+        <p class="facts">Monday, March 15, 2027 <span>·</span> Barcelona</p>
+        <p class="calendar"><span class="cal-label">Add to calendar</span> <a href="${esc(barcelonaGoogle())}">Google</a> <a href="${esc(barcelonaOutlook())}">Outlook</a> <a href="agent-substrate-day.ics">Apple</a></p>
         <p class="hero-actions">
           <a class="register large cfp" href="${cfpUrl}">Barcelona call for papers</a>
         </p>
@@ -450,18 +397,12 @@ ${robots}${canonical}  <title>Agent Substrate Day</title>
       <img class="yolo" src="assets/ate-logo-with-border.svg" alt="Yolo, the Agent Substrate octopus">
     </section>
     <section class="schedule" id="schedule">
-      <h2>Sessions</h2>
+      <h2>Salt Lake City recordings</h2>
+      <p class="facts">Monday, November 9, 2026 <span>·</span> Sky SLC</p>
       ${sessions}
     </section>
     <section class="cream">
       <p>More agents. Less overhead.</p>
-    </section>
-    <section class="place">
-      <div class="place-copy">
-        <h2>Sky SLC</h2>
-        <p>149 Pierpont Ave<br>Salt Lake City, UT 84101</p>
-        <p class="party">Join us on Tuesday night after KubeCrawl + CloudNativeFest to keep the party going!</p>
-      </div>
     </section>
   </main>
   <footer>
@@ -487,8 +428,56 @@ const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
   <url><loc>${siteUrl}llms.txt</loc></url>
 </urlset>
 `;
+const ics = barcelonaCalendar();
+assertPublicText(ics, 'agent-substrate-day.ics');
 await writeFile(resolve(root, 'index.html'), html);
 await writeFile(resolve(root, 'llms.txt'), llms);
 await writeFile(resolve(root, 'robots.txt'), robotsTxt);
 await writeFile(resolve(root, 'sitemap.xml'), sitemap);
-console.log(`Rendered index.html, llms.txt, robots.txt, and sitemap.xml with ${rows.length} sessions`);
+await writeFile(resolve(root, 'agent-substrate-day.ics'), ics);
+console.log(`Rendered index.html, llms.txt, robots.txt, sitemap.xml, and agent-substrate-day.ics with ${rows.length} sessions`);
+
+function barcelonaGoogle() {
+	const params = new URLSearchParams({
+		action: 'TEMPLATE',
+		text: barcelona.title,
+		ctz: barcelona.zone,
+		location: barcelona.location,
+		details: barcelona.details,
+	});
+	return `https://calendar.google.com/calendar/render?${params}&dates=${barcelona.start}/${barcelona.end}`;
+}
+
+function barcelonaOutlook() {
+	const url = new URL('https://outlook.office.com/calendar/0/deeplink/compose');
+	url.searchParams.set('rru', 'addevent');
+	url.searchParams.set('subject', barcelona.title);
+	url.searchParams.set('startdt', '2027-03-15');
+	url.searchParams.set('enddt', '2027-03-16');
+	url.searchParams.set('allday', 'true');
+	url.searchParams.set('location', barcelona.location);
+	url.searchParams.set('body', barcelona.details);
+	return url.href;
+}
+
+function barcelonaCalendar() {
+	return [
+		'BEGIN:VCALENDAR',
+		'VERSION:2.0',
+		'PRODID:-//atecon.dev//Agent Substrate Day//EN',
+		'CALSCALE:GREGORIAN',
+		'METHOD:PUBLISH',
+		'BEGIN:VEVENT',
+		'UID:agent-substrate-day-barcelona-2027@atecon.dev',
+		'DTSTAMP:20261208T155400Z',
+		'DTSTART;VALUE=DATE:20270315',
+		'DTEND;VALUE=DATE:20270316',
+		'SUMMARY:Agent Substrate Day Barcelona',
+		'LOCATION:Barcelona\\, Spain',
+		'DESCRIPTION:Agent Substrate Day returns in Barcelona. https://atecon.dev/',
+		'URL:https://atecon.dev/',
+		'END:VEVENT',
+		'END:VCALENDAR',
+		'',
+	].join('\r\n');
+}

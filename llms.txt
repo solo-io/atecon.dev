@@ -1,8 +1,6 @@
 # Agent Substrate Day
 
-> The community gathering for engineers building infrastructure for AI agents on Kubernetes - brought to you by [Google](https://cloud.google.com/), [Solo.io](https://www.solo.io?utm_source=atecon&utm_medium=referrer&utm_campagin=agentsubstrateday) and the Agent Substrate Community. Monday, November 9, 2026, 9:00am–5:00pm America/Denver, at Sky SLC in Salt Lake City.
-
-Talk slots marked TBD do not have an announced speaker.
+> The community gathering for engineers building infrastructure for AI agents on Kubernetes - brought to you by [Google](https://cloud.google.com/), [Solo.io](https://www.solo.io?utm_source=atecon&utm_medium=referrer&utm_campagin=agentsubstrateday) and the Agent Substrate Community. Monday, March 15, 2027, in Barcelona.
 
 Hosted by the maintainers and core contributors behind Agent Substrate. One track, in one room.
 
@@ -10,10 +8,12 @@ Hosted by the maintainers and core contributors behind Agent Substrate. One trac
 
 - [Agent Substrate Day](https://atecon.dev/): the event page
 - [Barcelona call for papers](https://sessionize.com/agent-substrate-day-barcelona/): Agent Substrate Day Barcelona
-- Place: Sky SLC, 149 Pierpont Ave, Salt Lake City, UT 84101
-- Time: 9:00am–5:00pm America/Denver (MST, UTC−7)
+- Date: Monday, March 15, 2027
+- Place: Barcelona. The venue is not published yet.
 
-## Schedule
+## Salt Lake City recordings
+
+These sessions are from Monday, November 9, 2026, at Sky SLC.
 
 - [9:00–9:15 AM — Tim Hockin, Eitan Yarmush, Ron Lev — Welcome to ATECon](https://atecon.dev/#s-1): [Google](https://cloud.google.com/), [Solo.io](https://www.solo.io?utm_source=atecon&utm_medium=referrer&utm_campagin=agentsubstrateday), [NVIDIA](https://www.nvidia.com/). Portraits: [Tim Hockin](https://atecon.dev/assets/speakers/tim-hockin.jpg), [Eitan Yarmush](https://atecon.dev/assets/speakers/eitan-yarmush.jpg), [Ron Lev](https://atecon.dev/assets/speakers/ron-lev.jpg). Slides: https://pages.solo.io/rs/132-VJP-402/images/01_Agent%20Substrate%20Day_Opening%20and%20Closing.pdf?version=0
 - [9:20–9:30 AM — Michael Levan — Agent Substrate 101: Building Isolated, Governed and Scalable AI](https://atecon.dev/#s-2): [Solo.io](https://www.solo.io?utm_source=atecon&utm_medium=referrer&utm_campagin=agentsubstrateday). Agents need to be isolated for what they can and can't access (files/folders, production envs, LLMs, MCP tools, runtimes, etc. - think autonomous and standard Agents) and at the same time, scale up and down based on load, if/how the Agent is being used, and how it's being used. By default, Agents have access to every file, LLM, command, and authN/Z implementation that you do. At the same time, you're running Agents in a scalable, performant, and reliable way with a proven out orchestration/clustering platform. Example: You want to run 200+ Agents, but only spread across 6-8 k8s Pods. The Agents still perform as well as expected while keeping the underlying infrastructure costs (both resources and actual financial costs) low. In this intro to Agent Substrate session, you will learn about the OSS project that makes this happen - Agent Substrate, with key topics including: 1. Build on top of k8s primitives (clustering of resources for performant sandboxed Agents). 2. Implement a specialized and efficient a Control/Management Plane that's built for the world of agentic. 3. How Substrate Actors running Agents are 90% more efficient (proven in benchmarks) for cost optimization in comparison to Agents in k8s Pods. 4. Efficient and much smaller footprints for running Agents via Actors.. Portraits: [Michael Levan](https://atecon.dev/assets/speakers/michael-levan.jpg). Watch: https://www.youtube.com/watch?v=dT5-FJU-qRw&list=PLepjhFkjS7rc&index=1
