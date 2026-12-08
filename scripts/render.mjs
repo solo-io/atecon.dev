@@ -15,7 +15,7 @@ const rows = Array.isArray(schedule.rows) ? schedule.rows : [];
 // The lineup is approved for discovery. The page sends index, follow.
 const discoverable = true;
 const siteUrl = 'https://atecon.dev/';
-const registerUrl = 'https://luma.com/48hh3jo5';
+const cfpUrl = 'https://sessionize.com/agent-substrate-day-barcelona/';
 
 const aliases = {
 	time: ['time', 'start', 'start time', 'slot', 'when', 'session time'],
@@ -24,7 +24,7 @@ const aliases = {
 	org: ['organization', 'org', 'company', 'affiliation', 'employer'],
 	talk: ['talk', 'talk title', 'session title', 'session', 'abstract title', 'title'],
 	abstract: ['abstract', 'description', 'details', 'subtitle', 'summary'],
-	link: ['link', 'url', 'slides', 'recording', 'session link'],
+	link: ['link', 'url', 'recording', 'session link'],
 	photo: ['photo', 'headshot', 'image', 'avatar', 'picture', 'photo url'],
 };
 
@@ -45,6 +45,32 @@ function esc(value) {
 		'"': '&quot;',
 		"'": '&#39;',
 	}[ch]));
+}
+
+function slidesUrl(value) {
+	try {
+		const url = new URL(String(value || '').trim());
+		if (url.protocol !== 'https:' || url.hostname !== 'pages.solo.io') return '';
+		return url.href;
+	} catch {
+		return '';
+	}
+}
+
+function youtubeUrl(value) {
+	try {
+		const url = new URL(String(value || '').trim());
+		if (url.protocol !== 'https:') return '';
+		const host = url.hostname.toLowerCase();
+		if (host === 'www.youtube.com' || host === 'youtube.com') {
+			if (url.pathname !== '/watch' || !url.searchParams.get('v')) return '';
+			return url.href;
+		}
+		if (host === 'youtu.be' && url.pathname.length > 1) return url.href;
+		return '';
+	} catch {
+		return '';
+	}
 }
 
 function safeUrl(value) {
@@ -197,6 +223,10 @@ function eventSchema() {
 		}
 		item.name = row.title || row.speaker || row.what || 'Session';
 		if (row.abstract) item.description = plain(row.abstract);
+		const slides = slidesUrl(row.slides);
+		const youtube = youtubeUrl(row.youtube);
+		if (youtube) item.recordedIn = { '@type': 'VideoObject', name: 'Watch', url: youtube };
+		if (slides) item.subjectOf = { '@type': 'DigitalDocument', name: 'Slides', encodingFormat: 'application/pdf', url: slides };
 		if (row.speaker) {
 			const names = row.speaker.split(',').map((name) => name.trim()).filter(Boolean);
 			const orgs = String(row.org || '').split(',').map((name) => name.trim()).filter(Boolean);
@@ -234,11 +264,6 @@ function eventSchema() {
 			{ '@type': 'Organization', name: 'Solo.io', url: soloUrl },
 			{ '@type': 'Organization', name: 'Agent Substrate', url: 'https://github.com/agent-substrate/substrate' },
 		],
-		offers: {
-			'@type': 'Offer',
-			url: registerUrl,
-			availability: 'https://schema.org/InStock',
-		},
 		subEvent,
 	};
 }
@@ -258,8 +283,7 @@ function llmsText() {
 		'## Event',
 		'',
 		'- [Agent Substrate Day](https://atecon.dev/): the event page',
-		'- [Register on Luma](https://luma.com/48hh3jo5): registration for Monday, November 9',
-		'- [Agent Substrate Community Party](https://luma.com/re1kzz80): Tuesday night after KubeCrawl + CloudNativeFest',
+		`- [Barcelona call for papers](${cfpUrl}): Agent Substrate Day Barcelona`,
 		'- Place: Sky SLC, 149 Pierpont Ave, Salt Lake City, UT 84101',
 		'- Time: 9:00am–5:00pm America/Denver (MST, UTC−7)',
 		'',
@@ -281,7 +305,10 @@ function llmsText() {
 			return orgUrls[name] ? `[${name}](${orgUrls[name]})` : name;
 		}).filter(Boolean).join(', ');
 		const portraits = (Array.isArray(row.photos) ? row.photos : []).map((photo) => `[${photo.name || 'Portrait'}](${siteUrl}${photo.src})`).join(', ');
-		const detail = [org, plain(row.abstract), portraits ? `Portraits: ${portraits}` : ''].filter(Boolean).join('. ');
+		const slides = slidesUrl(row.slides);
+		const youtube = youtubeUrl(row.youtube);
+		const resources = [slides ? `Slides: ${slides}` : '', youtube ? `Watch: ${youtube}` : ''].filter(Boolean).join('. ');
+		const detail = [org, plain(row.abstract), portraits ? `Portraits: ${portraits}` : '', resources].filter(Boolean).join('. ');
 		lines.push(`- [${label}](${href})${detail ? `: ${detail}` : ''}`);
 	}
 	lines.push(
@@ -316,6 +343,10 @@ function sessionHtml(row, index) {
 	const talk = take(row, aliases.talk, used);
 	const abstract = take(row, aliases.abstract, used);
 	const link = safeUrl(take(row, aliases.link, used));
+	const slides = slidesUrl(row.slides);
+	const youtube = youtubeUrl(row.youtube);
+	used.add('slides');
+	used.add('youtube');
 	const photo = safeUrl(take(row, aliases.photo, used));
 	const what = take(row, ['what', 'format', 'kind'], used);
 	const roleLine = [role ? esc(role) : '', org ? linkedOrg(org) : ''].filter(Boolean).join(', ');
@@ -329,6 +360,10 @@ function sessionHtml(row, index) {
 	const photoHtml = !cards && photos.length
 		? `<div class="portraits">${photos.map((item) => `<img class="portrait" src="${esc(item.src)}" alt="${esc(item.name)}">`).join('')}</div>`
 		: '';
+	const resourceLinks = [
+		slides ? `<a href="${esc(slides)}">Slides</a>` : '',
+		youtube ? `<a href="${esc(youtube)}">Watch</a>` : '',
+	].filter(Boolean).join('');
 	const extraHtml = extras.map(([key, value]) => {
 		const href = safeUrl(value);
 		const body = href ? `<a href="${esc(href)}">${esc(value)}</a>` : esc(value);
@@ -345,6 +380,7 @@ function sessionHtml(row, index) {
           ${cards || !roleLine ? '' : `<p class="role">${roleLine}</p>`}
           ${talk && talk !== heading ? (cards ? `<h3 class="talk">${esc(talk)}</h3>` : `<p class="talk">${esc(talk)}</p>`) : ''}
           ${cards ? '' : abstractHtml(abstract)}
+          ${resourceLinks ? `<p class="session-resources">${resourceLinks}</p>` : ''}
           ${link ? `<p class="session-link"><a href="${esc(link)}">Session link</a></p>` : ''}
           ${extraHtml}
         </div>
@@ -372,7 +408,7 @@ ${robots}${canonical}  <title>Agent Substrate Day</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=14">
+  <link rel="stylesheet" href="styles.css?v=18">
   <script>
     window.HIVEMIND_ATTRIBUTION = {
       propertyKey: 'pk_5dc4bcfa84b8c0fb6e3875770fa7c385',
@@ -395,7 +431,7 @@ ${robots}${canonical}  <title>Agent Substrate Day</title>
       <a class="icon-link" href="https://groups.google.com/g/ate-dev" aria-label="ate-dev mailing list">
         <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" d="M4 7l8 6 8-6"/></svg>
       </a>
-      <a class="register" href="https://luma.com/48hh3jo5">Register</a>
+      <a class="register cfp" href="${cfpUrl}">Barcelona call for papers</a>
     </nav>
   </header>
   <main>
@@ -406,8 +442,10 @@ ${robots}${canonical}  <title>Agent Substrate Day</title>
         <p class="lede">Is Sandbox enough? Is a pod the right deployment format for AI agents? Join us at Agent Substrate Day to interact with project maintainers and early adopters of Agent Substrate.</p>
         <p class="lede">Hosted by the maintainers and core contributors behind Agent Substrate, this event is built by the community, for the community. Expect deep technical talks and direct access to Agent Substrate maintainers, contributors, and the broader community.</p>
         <p class="facts">9:00am–5:00pm <span>·</span> Sky SLC, Salt Lake City</p>
-        <p class="calendar"><span class="cal-label">Add to calendar</span> <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Agent%20Substrate%20Day&amp;dates=20261109T160000Z/20261110T000000Z&amp;ctz=America/Denver&amp;location=Sky%20SLC%2C%20149%20Pierpont%20Ave%2C%20Salt%20Lake%20City%2C%20UT%2084101&amp;details=One%20room.%20One%20schedule.%20Register%3A%20https%3A%2F%2Fluma.com%2F48hh3jo5">Google</a> <a href="https://outlook.office.com/calendar/0/deeplink/compose?rru=addevent&amp;subject=Agent%20Substrate%20Day&amp;startdt=2026-11-09T16%3A00%3A00Z&amp;enddt=2026-11-10T00%3A00%3A00Z&amp;location=Sky%20SLC%2C%20149%20Pierpont%20Ave%2C%20Salt%20Lake%20City%2C%20UT%2084101&amp;body=One%20room.%20One%20schedule.%20Register%3A%20https%3A%2F%2Fluma.com%2F48hh3jo5">Outlook</a> <a href="agent-substrate-day.ics">Apple</a></p>
-        <a class="register large" href="https://luma.com/48hh3jo5">Register on Luma</a>
+        <p class="calendar"><span class="cal-label">Add to calendar</span> <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Agent%20Substrate%20Day&amp;dates=20261109T160000Z/20261110T000000Z&amp;ctz=America/Denver&amp;location=Sky%20SLC%2C%20149%20Pierpont%20Ave%2C%20Salt%20Lake%20City%2C%20UT%2084101&amp;details=One%20room.%20One%20schedule.">Google</a> <a href="https://outlook.office.com/calendar/0/deeplink/compose?rru=addevent&amp;subject=Agent%20Substrate%20Day&amp;startdt=2026-11-09T16%3A00%3A00Z&amp;enddt=2026-11-10T00%3A00%3A00Z&amp;location=Sky%20SLC%2C%20149%20Pierpont%20Ave%2C%20Salt%20Lake%20City%2C%20UT%2084101&amp;body=One%20room.%20One%20schedule.">Outlook</a> <a href="agent-substrate-day.ics">Apple</a></p>
+        <p class="hero-actions">
+          <a class="register large cfp" href="${cfpUrl}">Barcelona call for papers</a>
+        </p>
       </div>
       <img class="yolo" src="assets/ate-logo-with-border.svg" alt="Yolo, the Agent Substrate octopus">
     </section>
@@ -423,7 +461,6 @@ ${robots}${canonical}  <title>Agent Substrate Day</title>
         <h2>Sky SLC</h2>
         <p>149 Pierpont Ave<br>Salt Lake City, UT 84101</p>
         <p class="party">Join us on Tuesday night after KubeCrawl + CloudNativeFest to keep the party going!</p>
-        <a href="https://luma.com/re1kzz80">Register now: Agent Substrate Community Party</a>
       </div>
     </section>
   </main>

@@ -1,5 +1,5 @@
 {
-  "pulled_at": "2026-11-04T13:15:08.506Z",
+  "pulled_at": "2026-12-08T15:26:13.614Z",
   "rows": [
     {
       "time": "9:00–9:15 AM",
@@ -20,7 +20,8 @@
           "name": "Ron Lev",
           "src": "assets/speakers/ron-lev.jpg"
         }
-      ]
+      ],
+      "slides": "https://pages.solo.io/rs/132-VJP-402/images/01_Agent%20Substrate%20Day_Opening%20and%20Closing.pdf?version=0"
     },
     {
       "time": "9:20–9:30 AM",
@@ -34,7 +35,8 @@
           "name": "Michael Levan",
           "src": "assets/speakers/michael-levan.jpg"
         }
-      ]
+      ],
+      "youtube": "https://www.youtube.com/watch?v=dT5-FJU-qRw&list=PLepjhFkjS7rc&index=1"
     },
     {
       "time": "9:35–9:45 AM",
@@ -48,7 +50,9 @@
           "name": "Jeremy Cowan",
           "src": "assets/speakers/jeremy-cowan.jpg"
         }
-      ]
+      ],
+      "slides": "https://pages.solo.io/rs/132-VJP-402/images/03_Cowan_Jeremy-agent-sandbox%20or%20agent-substrate%20%2810-min%20cut%29.pdf?version=0",
+      "youtube": "https://www.youtube.com/watch?v=7hq46U_wIkg&list=PLepjhFkjS7rc&index=2"
     },
     {
       "time": "9:50–10:10 AM",
@@ -62,7 +66,9 @@
           "name": "Carlos Santana",
           "src": "assets/speakers/carlos-santana.jpg"
         }
-      ]
+      ],
+      "slides": "https://pages.solo.io/rs/132-VJP-402/images/04_Santana_Carlos-Running-Agent-Substrate-on-EKS-DRAFT.pdf?version=0",
+      "youtube": "https://www.youtube.com/watch?v=EVUoanm6ebQ&list=PLepjhFkjS7rc&index=3"
     },
     {
       "time": "10:15–10:35 AM",
@@ -76,7 +82,9 @@
           "name": "Mike Moore",
           "src": "assets/speakers/mike-moore.jpg"
         }
-      ]
+      ],
+      "slides": "https://pages.solo.io/rs/132-VJP-402/images/05_Moore_Mike-kubectl-is-lying%20-%20Substrate%20Day.pptx.pdf?version=0",
+      "youtube": "https://www.youtube.com/watch?v=B_8ZWlCqhKk&list=PLepjhFkjS7rc&index=4"
     },
     {
       "time": "10:35–11:00 AM",
@@ -94,7 +102,9 @@
           "name": "Keith Mattix",
           "src": "assets/speakers/keith-mattix.png"
         }
-      ]
+      ],
+      "slides": "https://pages.solo.io/rs/132-VJP-402/images/06_Mattix_Keith-Network%20Policy%20at%20Substrate%20Scale.pptx.pdf?version=0",
+      "youtube": "https://www.youtube.com/watch?v=J4rvdOCw3ck&list=PLepjhFkjS7rc&index=5"
     },
     {
       "time": "11:25–11:55 AM",
@@ -112,7 +122,9 @@
           "name": "Taahir Ahmed",
           "src": "assets/speakers/taahir-ahmed.jpg"
         }
-      ]
+      ],
+      "slides": "https://pages.solo.io/rs/132-VJP-402/images/07_CastleG_AhmedT-Pleading_the_agent_atecon_2026.pdf?version=0",
+      "youtube": "https://www.youtube.com/watch?v=gS5kRJfhyYE&list=PLepjhFkjS7rc&index=6"
     },
     {
       "time": "12:00–12:05 PM",
@@ -125,7 +137,9 @@
           "name": "Ram Iyengar",
           "src": "assets/speakers/ram-iyengar.jpg"
         }
-      ]
+      ],
+      "slides": "https://pages.solo.io/rs/132-VJP-402/images/12_Iyengar_Ram_5ReasonsIThoughtSubstrateWouldFail.pdf?version=0",
+      "youtube": "https://www.youtube.com/watch?v=OqVJ3NO01o0&list=PLepjhFkjS7rc&index=10"
     },
     {
       "time": "12:05–12:10 PM",
@@ -139,7 +153,9 @@
           "name": "Anish Ramasekar",
           "src": "assets/speakers/anish-ramasekar.jpg"
         }
-      ]
+      ],
+      "slides": "https://pages.solo.io/rs/132-VJP-402/images/09_Ramasekar_Anish_PauseHereResumeAnywhere-lightning.pdf?version=0",
+      "youtube": "https://www.youtube.com/watch?v=hYp9I8ytBUk&list=PLepjhFkjS7rc&index=8"
     },
     {
       "time": "12:10–12:15 PM",
@@ -171,7 +187,9 @@
           "name": "Lior Lieberman",
           "src": "assets/speakers/lior-lieberman.jpg"
         }
-      ]
+      ],
+      "slides": "https://pages.solo.io/rs/132-VJP-402/images/11_DuB_LiebrmanL_TrulySandboxedNetworking_lightning%20talk.pdf?version=0",
+      "youtube": "https://www.youtube.com/watch?v=IpKvUN8ajIU&list=PLepjhFkjS7rc&index=9"
     },
     {
       "time": "12:20–1:20 PM",
@@ -189,7 +207,9 @@
           "name": "Nick Nellis",
           "src": "assets/speakers/nick-nellis.jpg"
         }
-      ]
+      ],
+      "slides": "https://pages.solo.io/rs/132-VJP-402/images/08_Nellis_Nick-postcard-from-2028.pdf?version=0",
+      "youtube": "https://www.youtube.com/watch?v=z_q6L-ESTkE&list=PLepjhFkjS7rc&index=7"
     },
     {
       "time": "1:25–1:30 PM",
@@ -203,7 +223,9 @@
           "name": "Vincent Caldeira",
           "src": "assets/speakers/vincent-caldeira.jpg"
         }
-      ]
+      ],
+      "slides": "https://pages.solo.io/rs/132-VJP-402/images/13_Caldeira_Vincent-Agent-Substrate-Day-Instant%20Circuit%20Breakers_%20Sub-15ms%20Action%20Verification%20in%20Agent%20Substrate.pdf?version=0",
+      "youtube": "https://www.youtube.com/watch?v=Ybq4mDsdYDo&list=PLepjhFkjS7rc&index=11"
     },
     {
       "time": "1:30–1:35 PM",
@@ -217,7 +239,9 @@
           "name": "Omer Yahud",
           "src": "assets/speakers/omer-yahud.jpg"
         }
-      ]
+      ],
+      "slides": "https://pages.solo.io/rs/132-VJP-402/images/14_Yahud_Omer-Dont%20hang%20up.pdf?version=0",
+      "youtube": "https://www.youtube.com/watch?v=VzG328Ky3YE&list=PLepjhFkjS7rc&index=12"
     },
     {
       "time": "1:35–1:40 PM",
@@ -230,7 +254,9 @@
           "name": "Mesut Oezdil",
           "src": "assets/speakers/mesut-oezdil.jpg"
         }
-      ]
+      ],
+      "slides": "https://pages.solo.io/rs/132-VJP-402/images/15_Oezdil_Mesut-WhereDoGPUsGo-SubstrateDay.pdf?version=0",
+      "youtube": "https://www.youtube.com/watch?v=LXqqSMyP0WQ&list=PLepjhFkjS7rc&index=13"
     },
     {
       "time": "1:40–1:45 PM",
@@ -244,7 +270,9 @@
           "name": "Eliran Wolff",
           "src": "assets/speakers/eliran-wolff.jpg"
         }
-      ]
+      ],
+      "slides": "https://pages.solo.io/rs/132-VJP-402/images/16_Wolff_Eliran-Scheduling%20sandboxes%20with%20Substrate%20for%20RL%20rollouts.pdf?version=0",
+      "youtube": "https://www.youtube.com/watch?v=5tRyLcnTY8M&list=PLepjhFkjS7rc&index=14"
     },
     {
       "time": "1:50–2:20 PM",
@@ -262,7 +290,9 @@
           "name": "Eliran Wolff",
           "src": "assets/speakers/eliran-wolff.jpg"
         }
-      ]
+      ],
+      "slides": "https://pages.solo.io/rs/132-VJP-402/images/17_Wolff_Eliran-Scheduling%20sandboxes%20like%20threads%202.pdf?version=0",
+      "youtube": "https://www.youtube.com/watch?v=EUQueGqVWF4&list=PLepjhFkjS7rc&index=15"
     },
     {
       "time": "2:25–2:45 PM",
@@ -276,7 +306,9 @@
           "name": "Mofi Rahman",
           "src": "assets/speakers/mofi-rahman.jpg"
         }
-      ]
+      ],
+      "slides": "https://pages.solo.io/rs/132-VJP-402/images/18_Rahman_Mofi-Running%20Anything%20But%20Agents%20on%20Agent%20Substrate.pdf?version=0",
+      "youtube": "https://www.youtube.com/watch?v=na6yoYOVJIo&list=PLepjhFkjS7rc&index=16"
     },
     {
       "time": "2:45–3:15 PM",
@@ -298,7 +330,8 @@
           "name": "Lior Lieberman",
           "src": "assets/speakers/lior-lieberman.jpg"
         }
-      ]
+      ],
+      "youtube": "https://www.youtube.com/watch?v=Qv7OZZySX44&list=PLepjhFkjS7rc&index=17"
     },
     {
       "time": "3:40–4:25 PM",
@@ -312,7 +345,8 @@
           "name": "Mike Bowen",
           "src": "assets/speakers/mike-bowen.jpg"
         }
-      ]
+      ],
+      "slides": "https://pages.solo.io/rs/132-VJP-402/images/20_ATECon-Panel-Slides.pdf?version=0"
     },
     {
       "time": "4:25–4:35 PM",

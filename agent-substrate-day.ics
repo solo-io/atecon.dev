@@ -28,7 +28,7 @@ DTSTART;TZID=America/Denver:20261109T090000
 DTEND;TZID=America/Denver:20261109T170000
 SUMMARY:Agent Substrate Day
 LOCATION:Sky SLC\, 149 Pierpont Ave\, Salt Lake City\, UT 84101
-DESCRIPTION:One room. One schedule. Register: https://luma.com/48hh3jo5
-URL:https://luma.com/48hh3jo5
+DESCRIPTION:One room. One schedule.
+URL:https://atecon.dev/
 END:VEVENT
 END:VCALENDAR

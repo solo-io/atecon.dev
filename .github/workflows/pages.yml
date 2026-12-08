@@ -35,11 +35,7 @@ jobs:
           cp index.html styles.css CNAME .nojekyll agent-substrate-day.ics llms.txt robots.txt sitemap.xml _site/
           cp -R assets _site/assets
       - name: Refuse source identifiers
-        run: |
-          if grep -R -E -q -i 'spreadsheets/d/|sessionize\.com|BEGIN PRIVATE KEY|service_account' _site; then
-            echo 'Public site contains a source identifier or credential.'
-            exit 1
-          fi
+        run: node --input-type=module scripts/check-public-site.mjs _site
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
