@@ -20,7 +20,7 @@ const schedulePath = resolve(root, 'data/schedule.json');
 const speakersDir = resolve(root, 'assets/speakers');
 const privateDir = resolve(root, 'data/private/speakers');
 const portraitName = /^[a-z0-9-]+\.(jpe?g|png|webp)$/i;
-const rowKeys = new Set(['time', 'what', 'tbd', 'speaker', 'org', 'title', 'abstract', 'photos']);
+const rowKeys = new Set(['time', 'what', 'tbd', 'speaker', 'org', 'title', 'abstract', 'photos', 'slides', 'youtube']);
 
 loadLocalEnv();
 
@@ -39,6 +39,36 @@ function publicWhat(value) {
 	if (/^extended talk\b/.test(key)) return '30 min';
 	if (/^wrap up\b/.test(key)) return 'Wrap up';
 	return text;
+}
+
+function normTitle(value) {
+	return String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+function slidesUrl(value) {
+	try {
+		const url = new URL(String(value || '').trim());
+		if (url.protocol !== 'https:' || url.hostname !== 'pages.solo.io') return '';
+		return url.href;
+	} catch {
+		return '';
+	}
+}
+
+function youtubeUrl(value) {
+	try {
+		const url = new URL(String(value || '').trim());
+		if (url.protocol !== 'https:') return '';
+		const host = url.hostname.toLowerCase();
+		if (host === 'www.youtube.com' || host === 'youtube.com') {
+			if (url.pathname !== '/watch' || !url.searchParams.get('v')) return '';
+			return url.href;
+		}
+		if (host === 'youtu.be' && url.pathname.length > 1) return url.href;
+		return '';
+	} catch {
+		return '';
+	}
 }
 
 function clockRange(start, end) {
@@ -193,6 +223,12 @@ function publicRow(row) {
 	}
 	if (next.tbd === true) return { time: next.time, what: publicWhat(next.what), tbd: true };
 	next.what = publicWhat(next.what);
+	const slides = slidesUrl(next.slides);
+	const youtube = youtubeUrl(next.youtube);
+	if (slides) next.slides = slides;
+	else delete next.slides;
+	if (youtube) next.youtube = youtube;
+	else delete next.youtube;
 	if (Array.isArray(row.photos)) {
 		next.photos = row.photos.filter((photo) => portraitName.test(String(photo?.src || '').split('/').pop() || '') && String(photo.src).startsWith('assets/speakers/') && !String(photo.src).includes('..'));
 		if (!next.photos.length) delete next.photos;
@@ -281,61 +317,67 @@ try {
 	fail(`The schedule pull failed. The public schedule was left in place. ${error?.message || error}`);
 }
 
-if (!pulled.some((row) => Object.prototype.hasOwnProperty.call(row, acceptColumn))) {
-	fail('The acceptance column was not in the sheet. The public schedule was left in place.');
-}
-
 function isTalk(what) {
 	return /^(lightning|short talk|standard talk|extended talk)\b/i.test(what);
 }
 
-const confirmedTalkTimes = new Set();
-for (const row of pulled) {
-	const time = clockRange(row.Start, row.End);
-	if (!time || !isTalk(row.What)) continue;
-	if (/^true$/i.test(String(row[acceptColumn] || '').trim())) confirmedTalkTimes.add(time);
-}
-
-const rows = [];
+const acceptPresent = pulled.some((row) => Object.prototype.hasOwnProperty.call(row, acceptColumn));
+let rows = [];
 let held = 0;
-for (const row of pulled) {
-	const time = clockRange(row.Start, row.End);
-	if (!time) continue;
-	const what = publicWhat(row.What);
-	if (/^transition$/i.test(String(row.What || '').trim())) continue;
-	// Column I gates talks only. Intro, wrap, breaks, lunch, and the panel stay
-	// even when that cell is blank. Their speakers still come from the sheet.
-	// A FALSE talk loses the slot when another talk at the same time is TRUE.
-	if (isTalk(row.What) && !/^true$/i.test(String(row[acceptColumn] || '').trim())) {
-		if (confirmedTalkTimes.has(time)) continue;
-		rows.push({ time, what, tbd: true });
-		held += 1;
-		continue;
+if (!acceptPresent) {
+	// The published lineup stays when the schedule sheet no longer carries the
+	// acceptance column. Rebuilding from that sheet would drop abstracts.
+	console.log('The acceptance column was not in the schedule sheet. The published lineup was kept.');
+	rows = kept.map((row) => ({ ...row, photos: row.photos ? row.photos.map((photo) => ({ ...photo })) : undefined }));
+	for (const row of rows) {
+		if (!row.photos) delete row.photos;
 	}
-	const rawSpeaker = String(row['Speaker(s)'] || '').trim();
-	let speaker = speakerName(rawSpeaker, editorial);
-	let org = orgFor(rawSpeaker, companiesFrom(pulled), editorial) || orgFor(speaker, companiesFrom(pulled), editorial);
-	if (isPanel(row.What) && rawSpeaker.includes('\n')) {
-		const people = panelPeople(rawSpeaker);
-		speaker = people.map((person) => speakerName(person.name, editorial)).join(', ');
-		const orgs = [];
-		for (const person of people) {
-			const company = person.company || orgFor(person.name, companiesFrom(pulled), editorial);
-			if (company && !orgs.includes(company)) orgs.push(company);
+} else {
+	const confirmedTalkTimes = new Set();
+	for (const row of pulled) {
+		const time = clockRange(row.Start, row.End);
+		if (!time || !isTalk(row.What)) continue;
+		if (/^true$/i.test(String(row[acceptColumn] || '').trim())) confirmedTalkTimes.add(time);
+	}
+	for (const row of pulled) {
+		const time = clockRange(row.Start, row.End);
+		if (!time) continue;
+		const what = publicWhat(row.What);
+		if (/^transition$/i.test(String(row.What || '').trim())) continue;
+		// Column I gates talks only. Intro, wrap, breaks, lunch, and the panel stay
+		// even when that cell is blank. Their speakers still come from the sheet.
+		// A FALSE talk loses the slot when another talk at the same time is TRUE.
+		if (isTalk(row.What) && !/^true$/i.test(String(row[acceptColumn] || '').trim())) {
+			if (confirmedTalkTimes.has(time)) continue;
+			rows.push({ time, what, tbd: true });
+			held += 1;
+			continue;
 		}
-		org = orgs.join(', ');
+		const rawSpeaker = String(row['Speaker(s)'] || '').trim();
+		let speaker = speakerName(rawSpeaker, editorial);
+		let org = orgFor(rawSpeaker, companiesFrom(pulled), editorial) || orgFor(speaker, companiesFrom(pulled), editorial);
+		if (isPanel(row.What) && rawSpeaker.includes('\n')) {
+			const people = panelPeople(rawSpeaker);
+			speaker = people.map((person) => speakerName(person.name, editorial)).join(', ');
+			const orgs = [];
+			for (const person of people) {
+				const company = person.company || orgFor(person.name, companiesFrom(pulled), editorial);
+				if (company && !orgs.includes(company)) orgs.push(company);
+			}
+			org = orgs.join(', ');
+		}
+		const title = String(row.Title || '').trim();
+		const abstract = abstractText(row.Abstract);
+		const next = { time, what };
+		if (speaker) next.speaker = speaker;
+		if (org) next.org = org;
+		if (title) next.title = title;
+		if (abstract) next.abstract = abstract;
+		for (const key of privateColumns) delete next[key];
+		const photos = await photosFor(speaker);
+		if (photos.length) next.photos = photos;
+		rows.push(next);
 	}
-	const title = String(row.Title || '').trim();
-	const abstract = abstractText(row.Abstract);
-	const next = { time, what };
-	if (speaker) next.speaker = speaker;
-	if (org) next.org = org;
-	if (title) next.title = title;
-	if (abstract) next.abstract = abstract;
-	for (const key of privateColumns) delete next[key];
-	const photos = await photosFor(speaker);
-	if (photos.length) next.photos = photos;
-	rows.push(next);
 }
 
 function startMinutes(time) {
@@ -352,6 +394,91 @@ function startMinutes(time) {
 }
 rows.sort((a, b) => startMinutes(a.time) - startMinutes(b.time));
 
+function preferResource(current, next) {
+	if (!current) return next;
+	const score = (item) => (item.slides ? 1 : 0) + (item.youtube ? 1 : 0);
+	return score(next) > score(current) ? next : current;
+}
+
+async function pullRecordings() {
+	const recordingsUrl = process.env.RECORDINGS_SHEET_URL || '';
+	const recordingsRange = process.env.RECORDINGS_RANGE || '';
+	if (!recordingsUrl && !recordingsRange) return [];
+	if (!recordingsUrl || !recordingsRange) fail('Recordings pull needs both RECORDINGS_SHEET_URL and RECORDINGS_RANGE.');
+	if (!/\/spreadsheets\/d\/[^/]+/.test(recordingsUrl)) fail('RECORDINGS_SHEET_URL must be a Google Sheet URL.');
+	let recorded;
+	try {
+		const retl = new GoogleSheetsrETL(recordingsUrl, null, { exportRange: recordingsRange });
+		recorded = (await retl.pull(recordingsRange)).map(clean).filter((row) => Object.keys(row).length > 0);
+	} catch (error) {
+		fail(`The recordings pull failed. The public schedule was left in place. ${error?.message || error}`);
+	}
+	const resources = [];
+	for (const row of recorded) {
+		if (!clockRange(row.Start, row.End)) continue;
+		if (/^transition$/i.test(String(row.What || '').trim())) continue;
+		const slides = slidesUrl(row['MKTO Slides URL']);
+		const youtube = youtubeUrl(row['Youtube URL']);
+		if (!slides && !youtube) continue;
+		resources.push({
+			what: String(row.What || '').trim(),
+			title: String(row.Title || '').trim(),
+			slides,
+			youtube,
+		});
+	}
+	if (!resources.length) fail('The recordings sheet produced no public slide or video links. The public schedule was left in place.');
+	return resources;
+}
+
+function attachRecordings(scheduleRows, resources) {
+	let panel = null;
+	const byTitle = new Map();
+	const missed = [];
+	for (const item of resources) {
+		if (isPanel(item.what)) {
+			panel = preferResource(panel, item);
+			continue;
+		}
+		const key = normTitle(item.title);
+		if (!key) {
+			missed.push(item.what || 'untitled session');
+			continue;
+		}
+		byTitle.set(key, preferResource(byTitle.get(key), item));
+	}
+	const usedTitles = new Set();
+	let panelUsed = false;
+	let linked = 0;
+	for (const row of scheduleRows) {
+		if (row.tbd === true) continue;
+		let source = null;
+		if (isPanel(row.what)) {
+			source = panel;
+			if (panel) panelUsed = true;
+		} else {
+			const key = normTitle(row.title);
+			source = byTitle.get(key) || null;
+			if (source) usedTitles.add(key);
+		}
+		if (!source) continue;
+		if (source.slides) row.slides = source.slides;
+		if (source.youtube) row.youtube = source.youtube;
+		if (row.slides || row.youtube) linked += 1;
+	}
+	if (panel && !panelUsed) missed.push(panel.title || 'Panel');
+	for (const [key, item] of byTitle) {
+		if (!usedTitles.has(key)) missed.push(item.title || key);
+	}
+	return { linked, missed };
+}
+
+const recordings = await pullRecordings();
+const attached = attachRecordings(rows, recordings);
+if (attached.missed.length) {
+	fail(`A recordings row did not match a published session: ${attached.missed.join('; ')}`);
+}
+
 if (rows.length < 10) {
 	fail(`Refusing to overwrite the public schedule. The sheet produced ${rows.length} public sessions.`);
 }
@@ -359,4 +486,4 @@ if (rows.length < 10) {
 await writeSchedule(rows);
 const shelved = await shelveUnreferenced(rows);
 const stripped = await stripPublishedImages(root);
-console.log(`Wrote ${rows.length} sessions to data/schedule.json (${held} held as TBD, ${shelvedFirst + shelved} portraits held back, ${strippedFirst + stripped} images stripped of metadata)`);
+console.log(`Wrote ${rows.length} sessions to data/schedule.json (${held} held as TBD, ${attached.linked} with slides or video, ${shelvedFirst + shelved} portraits held back, ${strippedFirst + stripped} images stripped of metadata)`);
